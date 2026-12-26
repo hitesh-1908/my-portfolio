@@ -1931,6 +1931,7 @@
       align-items: flex-start;
       justify-content: space-between;
       gap: 12px;
+      width: 100%;
     }
 
     .achievement-title {
@@ -1968,6 +1969,14 @@
       line-height: 1.6;
     }
 
+    .achievement-links {
+      display: flex;
+      flex: 0 0 auto;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
     .achievement-link {
       flex: 0 0 auto;
       color: var(--cyan);
@@ -1986,33 +1995,338 @@
     .achievement-card.is-placeholder {
       grid-column: 1 / -1;
       display: flex;
-      min-height: 120px;
-      align-items: center;
+      min-height: 110px;
+      align-items: flex-start;
       justify-content: center;
-      padding: 22px;
+      flex-direction: column;
+      padding: 18px 20px;
       color: var(--dim);
       background: var(--bg-input);
       border: 1px dashed var(--border-strong);
       border-radius: var(--radius);
       font-family: var(--font-mono);
       font-size: 12px;
-      text-align: center;
-    }
-
-    .achievement-card.is-placeholder {
-      align-items: flex-start;
-      flex-direction: column;
+      text-align: left;
       box-shadow: none;
     }
 
     .achievement-card.is-placeholder .achievement-title {
       color: var(--muted);
-      font-weight: 500;
+      font-weight: 600;
     }
 
     .achievement-card.is-placeholder .achievement-link {
       color: var(--dim);
+      font-size: 11px;
     }
+
+    /* ── Achievements Marquee & Download Protection System ── */
+    .achievements-marquee-container {
+      position: relative;
+      margin: 18px 0 16px;
+      overflow: hidden;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      padding: 16px 0;
+    }
+
+    .achievements-marquee-container::before,
+    .achievements-marquee-container::after {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 44px;
+      z-index: 5;
+      content: '';
+      pointer-events: none;
+    }
+
+    .achievements-marquee-container::before {
+      left: 0;
+      background: linear-gradient(to right, var(--bg-soft), transparent);
+    }
+
+    .achievements-marquee-container::after {
+      right: 0;
+      background: linear-gradient(to left, var(--bg-soft), transparent);
+    }
+
+    .marquee-controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .marquee-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 4px;
+      background: var(--green-ghost);
+      color: var(--green);
+      border: 1px solid rgba(74, 222, 128, 0.25);
+      font-weight: 600;
+    }
+
+    .marquee-btns {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .marquee-btn {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+
+    .marquee-btn:hover {
+      border-color: var(--green);
+      color: var(--green-bright);
+    }
+
+    .marquee-track-wrapper {
+      display: flex;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .marquee-track {
+      display: flex;
+      gap: 16px;
+      width: max-content;
+      animation: slideLeftToRight 32s linear infinite;
+      will-change: transform;
+    }
+
+    .achievements-marquee-container.is-static::before,
+    .achievements-marquee-container.is-static::after {
+      display: none;
+    }
+
+    .marquee-track.is-static {
+      animation: none;
+      width: 100%;
+      padding: 0 18px;
+      flex-wrap: wrap;
+    }
+
+    .marquee-track.is-static .achievement-card {
+      flex: 0 1 360px;
+      width: 100%;
+      max-width: 360px;
+    }
+
+    .marquee-track-wrapper:hover .marquee-track,
+    .marquee-track.is-paused {
+      animation-play-state: paused;
+    }
+
+    @keyframes slideLeftToRight {
+      0% {
+        transform: translateX(-50%);
+      }
+
+      100% {
+        transform: translateX(0%);
+      }
+    }
+
+    .marquee-track .achievement-card {
+      flex: 0 0 340px;
+      width: 340px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease), transform 0.2s var(--ease);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .marquee-track .achievement-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--green);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .cert-image-container {
+      position: relative;
+      width: 100%;
+      height: 180px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      margin-bottom: 12px;
+      background: #000;
+      border: 1px solid var(--border);
+    }
+
+    .cert-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      -webkit-user-drag: none;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.3s var(--ease);
+    }
+
+    .achievement-card:hover .cert-img {
+      transform: scale(1.03);
+    }
+
+    .cert-shield-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .cert-protection-badge {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      z-index: 11;
+      background: rgba(7, 9, 8, 0.88);
+      border: 1px solid var(--border-strong);
+      backdrop-filter: blur(6px);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      padding: 3px 7px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      pointer-events: none;
+    }
+
+    .cert-protection-badge .shield-icon {
+      color: var(--green);
+    }
+
+    /* Modal / Lightbox Styles */
+    .cert-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(10px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s var(--ease);
+      padding: 20px;
+    }
+
+    .cert-modal.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .cert-modal-content {
+      position: relative;
+      max-width: 900px;
+      width: 100%;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      transform: scale(0.95);
+      transition: transform 0.25s var(--ease);
+    }
+
+    .cert-modal.is-open .cert-modal-content {
+      transform: scale(1);
+    }
+
+    .cert-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      background: var(--bg-soft);
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-bright);
+    }
+
+    .cert-modal-close {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 20px;
+      cursor: pointer;
+      line-height: 1;
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+
+    .cert-modal-close:hover {
+      color: var(--red);
+      background: var(--red-ghost);
+    }
+
+    .cert-modal-body {
+      position: relative;
+      width: 100%;
+      max-height: 75vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #050706;
+      overflow: hidden;
+      padding: 16px;
+    }
+
+    .cert-modal-img {
+      max-width: 100%;
+      max-height: 68vh;
+      object-fit: contain;
+      pointer-events: none;
+      -webkit-user-drag: none;
+      user-select: none;
+      border-radius: 6px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .cert-modal-footer {
+      padding: 12px 18px;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
 
     .project-actions {
       display: flex;
@@ -2088,6 +2402,28 @@
     }
 
     /* ── DSA dashboard ── */
+    .dsa-refresh-btn {
+      padding: 0;
+      color: var(--cyan);
+      background: transparent;
+      border: 0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .dsa-refresh-btn:hover,
+    .dsa-refresh-btn:focus-visible {
+      color: var(--green-bright);
+      text-decoration: underline;
+    }
+
+    .dsa-refresh-btn:disabled {
+      color: var(--dim);
+      cursor: wait;
+      text-decoration: none;
+    }
+
     .dsa-metrics {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -3877,21 +4213,93 @@
           <div><span class="section-kicker">Recognition / 06</span>
             <h2 class="section-title" id="achievements-heading">Achievements &amp; Certifications</h2>
           </div>
-          <span class="section-note">records: pending · details: forthcoming</span>
+          <span class="section-note">achievements: 2 entries · certificates: 1 verified</span>
         </div>
 
-        <div class="achievements-list" aria-live="polite">
-          <article class="achievement-card is-placeholder" aria-label="Achievement placeholder">
+        <!-- ── ACHIEVEMENTS BLOCK (Top: recognitions, hackathon placements, competition awards) ── -->
+        <div class="achievements-list" id="achievements-list" aria-live="polite">
+
+          <!-- Achievement 1: Srijan 2k26 — TechVista Winner -->
+          <article class="achievement-card">
             <div class="achievement-card-head">
-              <h3 class="achievement-title">Achievement / certification title</h3>
-              <span class="achievement-link">Verification link pending</span>
+              <h3 class="achievement-title">🏆 1st Place Winner — TechVista (Srijan 2k26)</h3>
+              <div class="achievement-links">
+                <a href="https://map-aqi.vercel.app/" target="_blank" rel="noreferrer" class="achievement-link">Live
+                  Project ↗</a>
+                <a href="https://srijan-zeta.vercel.app/events" target="_blank" rel="noreferrer"
+                  class="achievement-link">Event ↗</a>
+              </div>
             </div>
             <div class="achievement-meta">
-              <span class="achievement-issuer">Issuing organization / event</span>
-              <span class="achievement-date">Month / Year</span>
+              <span class="achievement-issuer">ETAS, Government College of Engineering, Amravati (GCOEA)</span>
+              <span class="achievement-date">22 December / 2026</span>
             </div>
-            <p class="achievement-description">Short description will appear here.</p>
+            <p class="achievement-description">Secured 1st Place in TechVista — The Project Expo at Srijan 2k26
+              (organized by the Electronics &amp; Telecommunication Association of Students, GCOEA), presenting a
+              working technical solution through live demo and evaluation.</p>
           </article>
+
+          <!-- Achievement 2: Hackathon Winner -->
+          <article class="achievement-card">
+            <div class="achievement-card-head">
+              <h3 class="achievement-title">🏆 1st Place Winner — National Level Hackathon (Ecothon 5.0)</h3>
+              <div class="achievement-links">
+                <a href="https://map-aqi.vercel.app/" target="_blank" rel="noreferrer" class="achievement-link">Live
+                  Project ↗</a>
+                <a href="https://github.com/shrikant-lunge/EcoStride" target="_blank" rel="noreferrer"
+                  class="achievement-link">Repo ↗</a>
+              </div>
+            </div>
+            <div class="achievement-meta">
+              <span class="achievement-issuer">Sipna College of Engineering & Technology</span>
+              <span class="achievement-date">17 March / 2026</span>
+            </div>
+            <p class="achievement-description">Built EcoStride — a real-time AQI monitoring and eco-friendly routing
+              platform that recommends healthier walking/jogging routes based on live air quality data, 72-hour
+              forecasts, and smart route optimization. Developed using Python/Flask (backend) and React/Vite (frontend).
+              Selected among the Top 10 out of 52 teams — and brought home the win.</p>
+          </article>
+
+        </div>
+
+        <!-- ── CERTIFICATES (Verified real certificates with download protection) ── -->
+        <div class="achievements-marquee-container is-static">
+          <div class="marquee-controls-bar">
+            <div class="marquee-badge">
+              <span class="pulse-dot"
+                style="width: 7px; height: 7px; border-radius: 50%; background: var(--green); display: inline-block;"></span>
+              <span>✓ Verified Certificate</span>
+            </div>
+            <div class="marquee-btns">
+              <span style="font-size: 10px; color: var(--dim);">🔒 Download Protection Active</span>
+            </div>
+          </div>
+
+          <div class="marquee-track-wrapper">
+            <div class="marquee-track is-static" id="achievements-track" oncontextmenu="return false;"
+              ondragstart="return false;" onselectstart="return false;">
+              <!-- Card 1: Hackathon Winner (Ecothon 5.0) -->
+              <article class="achievement-card"
+                onclick="openCertModal('assets/images/ecothon_5_0_1st.jpeg', '1st Place Winner — Ecothon 5.0', 'Sipna College of Engineering & Technology')">
+                <div class="cert-image-container">
+                  <img src="assets/images/ecothon_5_0_1st.jpeg" alt="Ecothon 5.0 1st Place Winner Certificate"
+                    class="cert-img" draggable="false" loading="lazy" />
+                  <div class="cert-shield-overlay" aria-hidden="true"></div>
+                  <div class="cert-protection-badge"><span class="shield-icon">🔒</span> <span>Protected</span></div>
+                </div>
+                <div class="achievement-card-head">
+                  <h3 class="achievement-title">🏆 1st Place — Ecothon 5.0</h3>
+                  <span class="achievement-link">View Cert ↗</span>
+                </div>
+                <div class="achievement-meta">
+                  <span class="achievement-issuer">Sipna College of Engg &amp; Tech</span>
+                  <span class="achievement-date">17 March / 2026</span>
+                </div>
+                <p class="achievement-description">Built EcoStride — real-time AQI routing platform (Flask &amp; React).
+                  Selected in Top 10 of 52 teams and brought home 1st Place.</p>
+              </article>
+            </div>
+          </div>
         </div>
 
         <div class="interactive-prompt-block">
@@ -3916,7 +4324,8 @@
           <div><span class="section-kicker">Analytics / 05</span>
             <h2 class="section-title" id="dsa-heading">Practice, measured.</h2>
           </div>
-          <span class="section-note">dataset: dsa_stats.json · visualizer: bubble sort</span>
+          <span class="section-note"><span id="dsa-sync-note">sync: every 30m</span> · <button type="button"
+              class="dsa-refresh-btn" id="dsa-refresh-btn" onclick="loadDsaStats(true)">↻ refresh</button></span>
         </div>
 
         <div class="dsa-metrics">
@@ -4764,10 +5173,80 @@
       }
     }
 
-    async function loadDsaStats() {
+    const DSA_REFRESH_INTERVAL_MS = 30 * 60 * 1000; // 30 minutes
+    const DSA_LEETCODE_USERNAME = 'Hitesh_Bhattad';
+    let dsaFetchInFlight = false;
+
+    function computeDsaCalendarStats(submissionCalendar) {
+      if (!submissionCalendar) return { streak: 0, totalActiveDays: 0 };
+      let cal = submissionCalendar;
+      if (typeof cal === 'string') {
+        try {
+          cal = JSON.parse(cal);
+        } catch {
+          return { streak: 0, totalActiveDays: 0 };
+        }
+      }
+      if (!cal || typeof cal !== 'object') return { streak: 0, totalActiveDays: 0 };
+
+      const activeDays = new Set();
+      for (const [ts, count] of Object.entries(cal)) {
+        const numTs = Number(ts);
+        const numCount = Number(count);
+        if (Number.isFinite(numTs) && numCount > 0) {
+          activeDays.add(Math.floor(numTs / 86400));
+        }
+      }
+
+      const today = Math.floor(Date.now() / 86400000);
+      let cursor = activeDays.has(today) ? today : activeDays.has(today - 1) ? today - 1 : null;
+      let streak = 0;
+      while (cursor !== null && activeDays.has(cursor)) {
+        streak += 1;
+        cursor -= 1;
+      }
+      return { streak, totalActiveDays: activeDays.size };
+    }
+
+    async function fetchJsonWithTimeout(url, options = {}, timeoutMs = 6000) {
+      const controller = new AbortController();
+      const timer = window.setTimeout(function () { controller.abort(); }, timeoutMs);
+      try {
+        const res = await fetch(url, { ...options, signal: controller.signal });
+        if (!res.ok) return null;
+        return await res.json();
+      } catch {
+        return null;
+      } finally {
+        window.clearTimeout(timer);
+      }
+    }
+
+    async function loadDsaStats(forceRefresh = false) {
       const CACHE_KEY = 'dsa_stats_cache';
       const CACHE_TIME_KEY = 'dsa_stats_time';
-      const CACHE_TTL = 30 * 60 * 1000; // 30 minutes
+      const syncNote = document.getElementById('dsa-sync-note');
+      const refreshBtn = document.getElementById('dsa-refresh-btn');
+      const isFileProtocol = window.location.protocol === 'file:';
+      const isLocalHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+
+      function formatSyncTime(isoOrMs) {
+        const dt = isoOrMs ? new Date(isoOrMs) : new Date();
+        if (Number.isNaN(dt.getTime())) return '';
+        return dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+
+      function updateSyncNote(source, timestamp) {
+        if (!syncNote) return;
+        const timeStr = formatSyncTime(timestamp);
+        if (source === 'live') {
+          syncNote.textContent = 'live · updated ' + timeStr + ' · auto: 30m';
+        } else if (source === 'cache') {
+          syncNote.textContent = 'cached · updated ' + timeStr + ' · auto: 30m';
+        } else {
+          syncNote.textContent = 'fallback snapshot · auto: 30m';
+        }
+      }
 
       function updateUI(stats) {
         if (!stats) return;
@@ -4778,7 +5257,7 @@
         const streakCount = document.getElementById('stat-streak-count');
         const streakDetail = document.getElementById('stat-streak-detail');
 
-        if (solvedCount && stats.totalSolved !== undefined) {
+        if (solvedCount && typeof stats.totalSolved === 'number') {
           solvedCount.textContent = stats.totalSolved + '+';
         }
         if (solvedDetail && stats.easySolved !== undefined && stats.mediumSolved !== undefined) {
@@ -4786,7 +5265,7 @@
           if (stats.easySolved) parts.push(stats.easySolved + 'E');
           if (stats.mediumSolved) parts.push(stats.mediumSolved + 'M');
           if (stats.hardSolved) parts.push(stats.hardSolved + 'H');
-          solvedDetail.textContent = 'LeetCode (' + parts.join(' · ') + ')';
+          solvedDetail.textContent = 'LeetCode (' + (parts.length ? parts.join(' · ') : '0E · 0M') + ')';
         }
 
         if (platformsCount && Array.isArray(stats.platforms)) {
@@ -4806,49 +5285,142 @@
         }
       }
 
-      // Check localStorage cache first
+      // Read localStorage cache: always render immediately to avoid flicker,
+      // and only skip fetching if a fresh LIVE/CACHE payload is still valid.
+      let cachedEntry = null;
+      let cachedTimeMs = 0;
       try {
         const cached = localStorage.getItem(CACHE_KEY);
         const cachedTime = localStorage.getItem(CACHE_TIME_KEY);
-        if (cached && cachedTime && (Date.now() - parseInt(cachedTime, 10) < CACHE_TTL)) {
-          updateUI(JSON.parse(cached));
-          return;
+        if (cached) {
+          cachedEntry = JSON.parse(cached);
+          cachedTimeMs = parseInt(cachedTime || '0', 10) || 0;
+          if (typeof cachedEntry.totalSolved === 'number') {
+            updateUI(cachedEntry);
+            updateSyncNote(cachedEntry.source || 'cache', cachedEntry.updatedAt || cachedTimeMs);
+          }
         }
       } catch (e) {
         console.warn('DSA localStorage read error:', e);
       }
 
+      const hasFreshLiveCache = Boolean(
+        cachedEntry &&
+        (cachedEntry.source === 'live' || cachedEntry.source === 'cache') &&
+        cachedTimeMs > 0 &&
+        (Date.now() - cachedTimeMs < DSA_REFRESH_INTERVAL_MS)
+      );
+
+      if (!forceRefresh && hasFreshLiveCache) {
+        return;
+      }
+
+      if (dsaFetchInFlight) return;
+      dsaFetchInFlight = true;
+      if (refreshBtn) {
+        refreshBtn.disabled = true;
+        refreshBtn.textContent = 'syncing...';
+      }
+      if (syncNote && forceRefresh) {
+        syncNote.textContent = 'syncing live stats...';
+      }
+
       let freshData = null;
+      let fallbackCandidate = null;
 
-      // 1. Try serverless API endpoint
       try {
-        const res = await fetch('/api/leetcode-stats');
-        if (res.ok) {
-          freshData = await res.json();
-        }
-      } catch (err) {
-        console.info('Direct API route unavailable, checking local fallback/proxies:', err.message);
-      }
+        const fetchOpts = forceRefresh ? { cache: 'no-store' } : {};
 
-      // 2. If API route didn't return valid data, try local JSON fallback
-      if (!freshData || !freshData.totalSolved) {
-        try {
-          const res = await fetch('./dsa_stats.json');
-          if (res.ok) {
-            freshData = await res.json();
+        // 1. Try same-origin serverless API endpoint when served over HTTP/HTTPS
+        if (!isFileProtocol) {
+          const payload = await fetchJsonWithTimeout('/api/leetcode-stats', fetchOpts);
+          if (payload && typeof payload.totalSolved === 'number') {
+            if (payload.source === 'fallback') {
+              fallbackCandidate = payload;
+            } else {
+              freshData = payload;
+            }
           }
-        } catch (e) {
-          console.warn('Could not load local dsa_stats.json:', e);
         }
-      }
 
-      if (freshData) {
-        updateUI(freshData);
-        try {
-          localStorage.setItem(CACHE_KEY, JSON.stringify(freshData));
-          localStorage.setItem(CACHE_TIME_KEY, Date.now().toString());
-        } catch (e) {
-          console.warn('DSA localStorage write error:', e);
+        // 2. Direct CORS-enabled LeetCode stats API (works on file://, localhost, and static hosts)
+        if (!freshData) {
+          const direct = await fetchJsonWithTimeout(
+            'https://leetcode-api-faisalshohag.vercel.app/' + encodeURIComponent(DSA_LEETCODE_USERNAME),
+            fetchOpts
+          );
+          if (direct && typeof direct.totalSolved === 'number') {
+            const calStats = computeDsaCalendarStats(direct.submissionCalendar);
+            freshData = {
+              source: 'live',
+              updatedAt: new Date().toISOString(),
+              username: DSA_LEETCODE_USERNAME,
+              totalSolved: direct.totalSolved,
+              easySolved: direct.easySolved ?? 0,
+              mediumSolved: direct.mediumSolved ?? 0,
+              hardSolved: direct.hardSolved ?? 0,
+              streak: typeof direct.streak === 'number' ? direct.streak : calStats.streak,
+              totalActiveDays: typeof direct.totalActiveDays === 'number' ? direct.totalActiveDays : calStats.totalActiveDays,
+              platforms: [
+                { name: 'LeetCode', active: true, solved: direct.totalSolved, url: 'https://leetcode.com/u/' + DSA_LEETCODE_USERNAME + '/' },
+                { name: 'GeeksforGeeks', active: false, statusText: 'Coming soon', solved: 0, url: 'https://www.geeksforgeeks.org/' }
+              ]
+            };
+          }
+        }
+
+        // 3. Deployed portfolio serverless endpoint fallback when testing locally
+        if (!freshData && (isFileProtocol || isLocalHost)) {
+          const prodPayload = await fetchJsonWithTimeout('https://hitesh-bhattad-portfolio.vercel.app/api/leetcode-stats', fetchOpts);
+          if (prodPayload && typeof prodPayload.totalSolved === 'number' && prodPayload.source !== 'fallback') {
+            freshData = prodPayload;
+          }
+        }
+
+        // 4. Local JSON fallback (only over HTTP/HTTPS; Chrome blocks file:// relative fetch)
+        if (!freshData) {
+          if (fallbackCandidate) {
+            freshData = fallbackCandidate;
+          } else if (!isFileProtocol) {
+            const localPayload = await fetchJsonWithTimeout('./dsa_stats.json');
+            if (localPayload && typeof localPayload.totalSolved === 'number') {
+              freshData = { source: 'fallback', ...localPayload };
+            }
+          }
+        }
+
+        if (freshData) {
+          const isLiveData = freshData.source === 'live' || freshData.source === 'cache';
+          const hasExistingLiveCache = Boolean(
+            cachedEntry && (cachedEntry.source === 'live' || cachedEntry.source === 'cache')
+          );
+
+          if (isLiveData || !hasExistingLiveCache) {
+            updateUI(freshData);
+          }
+
+          if (isLiveData) {
+            const nowMs = Date.now();
+            const updatedAt = freshData.updatedAt || new Date(nowMs).toISOString();
+            const cachePayload = { ...freshData, updatedAt };
+            updateSyncNote(freshData.source, updatedAt);
+            try {
+              localStorage.setItem(CACHE_KEY, JSON.stringify(cachePayload));
+              localStorage.setItem(CACHE_TIME_KEY, nowMs.toString());
+            } catch (e) {
+              console.warn('DSA localStorage write error:', e);
+            }
+          } else {
+            updateSyncNote('fallback', null);
+          }
+        } else if (!cachedEntry) {
+          updateSyncNote('fallback', null);
+        }
+      } finally {
+        dsaFetchInFlight = false;
+        if (refreshBtn) {
+          refreshBtn.disabled = false;
+          refreshBtn.textContent = '↻ refresh';
         }
       }
     }
@@ -4862,6 +5434,53 @@
     window.startSort = startSort;
     window.toggleSpeed = toggleSpeed;
     window.focusTermInput = focusTermInput;
+    window.loadDsaStats = loadDsaStats;
+
+    /* ── Achievements Marquee & Certificate Modal Handlers ── */
+    let marqueePaused = false;
+    function toggleMarqueePause() {
+      const track = document.getElementById('achievements-track');
+      const btn = document.getElementById('btn-toggle-marquee');
+      if (!track) return;
+      marqueePaused = !marqueePaused;
+      if (marqueePaused) {
+        track.classList.add('is-paused');
+        if (btn) btn.textContent = 'Play';
+      } else {
+        track.classList.remove('is-paused');
+        if (btn) btn.textContent = 'Pause';
+      }
+    }
+
+    function openCertModal(imgSrc, title, issuer) {
+      const modal = document.getElementById('cert-modal');
+      const modalImg = document.getElementById('cert-modal-img');
+      const modalTitle = document.getElementById('cert-modal-title');
+      const modalIssuer = document.getElementById('cert-modal-issuer');
+      if (!modal || !modalImg) return;
+      modalImg.src = imgSrc;
+      if (modalTitle) modalTitle.textContent = title || 'Certificate Preview';
+      if (modalIssuer) modalIssuer.textContent = 'Issued by: ' + (issuer || 'Verified Authority');
+      modal.classList.add('is-open');
+      modal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeCertModal() {
+      const modal = document.getElementById('cert-modal');
+      if (!modal) return;
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        closeCertModal();
+      }
+    });
+
+    window.toggleMarqueePause = toggleMarqueePause;
+    window.openCertModal = openCertModal;
+    window.closeCertModal = closeCertModal;
 
     initTheme();
     initNavigation();
@@ -4869,10 +5488,38 @@
     initContactForm();
     initBoot();
     loadDsaStats();
+    window.setInterval(function () { loadDsaStats(); }, DSA_REFRESH_INTERVAL_MS);
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') {
+        loadDsaStats();
+      }
+    });
     updateClockAndUptime();
     window.setInterval(updateClockAndUptime, 1000);
     resetSort();
   </script>
+
+  <!-- Certificate Lightbox Modal (Download Protected) -->
+  <div class="cert-modal" id="cert-modal" role="dialog" aria-modal="true" aria-hidden="true"
+    onclick="if(event.target===this) closeCertModal()">
+    <div class="cert-modal-content" oncontextmenu="return false;" ondragstart="return false;"
+      onselectstart="return false;">
+      <div class="cert-modal-header">
+        <span id="cert-modal-title" style="font-weight: 600;">Certificate Preview</span>
+        <button class="cert-modal-close" type="button" onclick="closeCertModal()" aria-label="Close modal">✕</button>
+      </div>
+      <div class="cert-modal-body">
+        <img id="cert-modal-img" src="" alt="Certificate" class="cert-modal-img" draggable="false" />
+        <div class="cert-shield-overlay" aria-hidden="true"></div>
+      </div>
+      <div class="cert-modal-footer">
+        <span id="cert-modal-issuer">Issued by Authorized Authority</span>
+        <span style="color: var(--green); display: flex; align-items: center; gap: 5px;">
+          <span>🔒 Protected View</span> • <span>Download Disabled</span>
+        </span>
+      </div>
+    </div>
+  </div>
 </body>
 
 </html>

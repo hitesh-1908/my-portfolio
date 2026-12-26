@@ -2,5 +2,6 @@
   "name": "hitesh-portfolio",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "Hitesh Bhattad's developer portfolio"
 }
