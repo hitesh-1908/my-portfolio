@@ -17,6 +17,7 @@ const BASELINE_DATA = {
   mediumSolved: 4,
   hardSolved: 0,
   streak: 6,
+  maxStreak: 6,
   totalActiveDays: 15,
   platforms: [
     { name: 'LeetCode', active: true, solved: 23, url: `https://leetcode.com/u/${LEETCODE_USERNAME}/` },
@@ -29,7 +30,7 @@ let cachedData = {
   data: BASELINE_DATA
 };
 
-function buildPayload({ username, totalSolved, easySolved, mediumSolved, hardSolved, streak, totalActiveDays }) {
+function buildPayload({ username, totalSolved, easySolved, mediumSolved, hardSolved, streak, maxStreak, totalActiveDays }) {
   return {
     username: username || LEETCODE_USERNAME,
     totalSolved,
@@ -37,6 +38,7 @@ function buildPayload({ username, totalSolved, easySolved, mediumSolved, hardSol
     mediumSolved,
     hardSolved,
     streak,
+    maxStreak,
     totalActiveDays,
     platforms: [
       { name: 'LeetCode', active: true, solved: totalSolved, url: `https://leetcode.com/u/${LEETCODE_USERNAME}/` },
@@ -46,19 +48,19 @@ function buildPayload({ username, totalSolved, easySolved, mediumSolved, hardSol
 }
 
 function computeCalendarStats(submissionCalendar) {
-  if (!submissionCalendar) return { streak: 0, totalActiveDays: 0 };
+  if (!submissionCalendar) return { streak: 0, maxStreak: 0, totalActiveDays: 0 };
 
   let calendarObj = submissionCalendar;
   if (typeof submissionCalendar === 'string') {
     try {
       calendarObj = JSON.parse(submissionCalendar);
     } catch {
-      return { streak: 0, totalActiveDays: 0 };
+      return { streak: 0, maxStreak: 0, totalActiveDays: 0 };
     }
   }
 
   if (!calendarObj || typeof calendarObj !== 'object') {
-    return { streak: 0, totalActiveDays: 0 };
+    return { streak: 0, maxStreak: 0, totalActiveDays: 0 };
   }
 
   const activeDays = new Set();
@@ -79,8 +81,19 @@ function computeCalendarStats(submissionCalendar) {
     cursor -= 1;
   }
 
+  const sortedDays = Array.from(activeDays).sort((a, b) => a - b);
+  let maxStreak = 0;
+  let run = 0;
+  let prevDay = null;
+  for (const day of sortedDays) {
+    run = prevDay !== null && day === prevDay + 1 ? run + 1 : 1;
+    if (run > maxStreak) maxStreak = run;
+    prevDay = day;
+  }
+
   return {
     streak,
+    maxStreak,
     totalActiveDays: activeDays.size
   };
 }
@@ -156,14 +169,17 @@ async function fetchFromGraphQL() {
   }
 
   const calendar = user.userCalendar || {};
+  const calStats = computeCalendarStats(calendar.submissionCalendar);
+  const currentStreak = calendar.streak ?? calStats.streak;
   return buildPayload({
     username: user.username || LEETCODE_USERNAME,
     totalSolved: allStat.count,
     easySolved: easyStat.count,
     mediumSolved: mediumStat.count,
     hardSolved: hardStat.count,
-    streak: calendar.streak ?? 0,
-    totalActiveDays: calendar.totalActiveDays ?? 0
+    streak: currentStreak,
+    maxStreak: Math.max(calStats.maxStreak, currentStreak),
+    totalActiveDays: calendar.totalActiveDays ?? calStats.totalActiveDays
   });
 }
 
@@ -188,13 +204,15 @@ async function fetchFromFallbackApi() {
   }
 
   const calendarStats = computeCalendarStats(result.submissionCalendar);
+  const currentStreak = typeof result.streak === 'number' ? result.streak : calendarStats.streak;
   return buildPayload({
     username: LEETCODE_USERNAME,
     totalSolved: result.totalSolved,
     easySolved: result.easySolved ?? 0,
     mediumSolved: result.mediumSolved ?? 0,
     hardSolved: result.hardSolved ?? 0,
-    streak: typeof result.streak === 'number' ? result.streak : calendarStats.streak,
+    streak: currentStreak,
+    maxStreak: Math.max(typeof result.maxStreak === 'number' ? result.maxStreak : 0, calendarStats.maxStreak, currentStreak),
     totalActiveDays: typeof result.totalActiveDays === 'number' ? result.totalActiveDays : calendarStats.totalActiveDays
   });
 }

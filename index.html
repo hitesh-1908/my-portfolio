@@ -2495,6 +2495,10 @@
       white-space: nowrap;
     }
 
+    .metric-detail+.metric-detail {
+      margin-top: 2px;
+    }
+
     .dashboard-grid {
       display: grid;
       grid-template-columns: minmax(0, 1.35fr) minmax(230px, 0.65fr);
@@ -4337,7 +4341,8 @@
               id="stat-platforms-detail">LeetCode · GeeksforGeeks (coming soon)</span></article>
           <article class="metric-card"><span class="metric-label">Current streak</span><strong
               class="metric-value amber" id="stat-streak-count">6 days</strong><span class="metric-detail"
-              id="stat-streak-detail">15 active days total</span>
+              id="stat-streak-max">Max Streak: 6 days</span><span class="metric-detail" id="stat-streak-detail">Total
+              Active days: 15 days</span>
           </article>
           <article class="metric-card"><span class="metric-label">Favorite topics</span><strong
               class="metric-value">Arrays</strong><span class="metric-detail">+ Strings</span></article>
@@ -5178,16 +5183,16 @@
     let dsaFetchInFlight = false;
 
     function computeDsaCalendarStats(submissionCalendar) {
-      if (!submissionCalendar) return { streak: 0, totalActiveDays: 0 };
+      if (!submissionCalendar) return { streak: 0, maxStreak: 0, totalActiveDays: 0 };
       let cal = submissionCalendar;
       if (typeof cal === 'string') {
         try {
           cal = JSON.parse(cal);
         } catch {
-          return { streak: 0, totalActiveDays: 0 };
+          return { streak: 0, maxStreak: 0, totalActiveDays: 0 };
         }
       }
-      if (!cal || typeof cal !== 'object') return { streak: 0, totalActiveDays: 0 };
+      if (!cal || typeof cal !== 'object') return { streak: 0, maxStreak: 0, totalActiveDays: 0 };
 
       const activeDays = new Set();
       for (const [ts, count] of Object.entries(cal)) {
@@ -5205,7 +5210,17 @@
         streak += 1;
         cursor -= 1;
       }
-      return { streak, totalActiveDays: activeDays.size };
+
+      const sortedDays = Array.from(activeDays).sort((a, b) => a - b);
+      let maxStreak = 0;
+      let run = 0;
+      let prevDay = null;
+      for (const day of sortedDays) {
+        run = prevDay !== null && day === prevDay + 1 ? run + 1 : 1;
+        if (run > maxStreak) maxStreak = run;
+        prevDay = day;
+      }
+      return { streak, maxStreak, totalActiveDays: activeDays.size };
     }
 
     async function fetchJsonWithTimeout(url, options = {}, timeoutMs = 6000) {
@@ -5255,6 +5270,7 @@
         const platformsCount = document.getElementById('stat-platforms-count');
         const platformsDetail = document.getElementById('stat-platforms-detail');
         const streakCount = document.getElementById('stat-streak-count');
+        const streakMax = document.getElementById('stat-streak-max');
         const streakDetail = document.getElementById('stat-streak-detail');
 
         if (solvedCount && typeof stats.totalSolved === 'number') {
@@ -5280,8 +5296,19 @@
         if (streakCount && stats.streak !== undefined) {
           streakCount.textContent = stats.streak + (stats.streak === 1 ? ' day' : ' days');
         }
+        if (streakMax) {
+          const maxStreakVal = typeof stats.maxStreak === 'number'
+            ? Math.max(stats.maxStreak, typeof stats.streak === 'number' ? stats.streak : 0)
+            : (typeof stats.streak === 'number' ? stats.streak : null);
+          if (maxStreakVal !== null) {
+            streakMax.textContent = 'Max Streak: ' + maxStreakVal + (maxStreakVal === 1 ? ' day' : ' days');
+            streakMax.hidden = false;
+          } else {
+            streakMax.hidden = true;
+          }
+        }
         if (streakDetail && stats.totalActiveDays !== undefined) {
-          streakDetail.textContent = stats.totalActiveDays + ' active days total';
+          streakDetail.textContent = 'Total Active days: ' + stats.totalActiveDays + ' days';
         }
       }
 
@@ -5307,6 +5334,7 @@
       const hasFreshLiveCache = Boolean(
         cachedEntry &&
         (cachedEntry.source === 'live' || cachedEntry.source === 'cache') &&
+        typeof cachedEntry.maxStreak === 'number' &&
         cachedTimeMs > 0 &&
         (Date.now() - cachedTimeMs < DSA_REFRESH_INTERVAL_MS)
       );
@@ -5343,29 +5371,37 @@
           }
         }
 
-        // 2. Direct CORS-enabled LeetCode stats API (works on file://, localhost, and static hosts)
-        if (!freshData) {
+        // 2. Direct CORS-enabled LeetCode stats API (works on file://, localhost, static hosts,
+        //    or to enrich maxStreak if an older API cache didn't include it)
+        if (!freshData || typeof freshData.maxStreak !== 'number') {
           const direct = await fetchJsonWithTimeout(
             'https://leetcode-api-faisalshohag.vercel.app/' + encodeURIComponent(DSA_LEETCODE_USERNAME),
             fetchOpts
           );
           if (direct && typeof direct.totalSolved === 'number') {
             const calStats = computeDsaCalendarStats(direct.submissionCalendar);
-            freshData = {
-              source: 'live',
-              updatedAt: new Date().toISOString(),
-              username: DSA_LEETCODE_USERNAME,
-              totalSolved: direct.totalSolved,
-              easySolved: direct.easySolved ?? 0,
-              mediumSolved: direct.mediumSolved ?? 0,
-              hardSolved: direct.hardSolved ?? 0,
-              streak: typeof direct.streak === 'number' ? direct.streak : calStats.streak,
-              totalActiveDays: typeof direct.totalActiveDays === 'number' ? direct.totalActiveDays : calStats.totalActiveDays,
-              platforms: [
-                { name: 'LeetCode', active: true, solved: direct.totalSolved, url: 'https://leetcode.com/u/' + DSA_LEETCODE_USERNAME + '/' },
-                { name: 'GeeksforGeeks', active: false, statusText: 'Coming soon', solved: 0, url: 'https://www.geeksforgeeks.org/' }
-              ]
-            };
+            const currentStreak = typeof direct.streak === 'number' ? direct.streak : calStats.streak;
+            const maxStreak = Math.max(typeof direct.maxStreak === 'number' ? direct.maxStreak : 0, calStats.maxStreak, currentStreak);
+            if (freshData) {
+              freshData.maxStreak = Math.max(maxStreak, typeof freshData.streak === 'number' ? freshData.streak : 0);
+            } else {
+              freshData = {
+                source: 'live',
+                updatedAt: new Date().toISOString(),
+                username: DSA_LEETCODE_USERNAME,
+                totalSolved: direct.totalSolved,
+                easySolved: direct.easySolved ?? 0,
+                mediumSolved: direct.mediumSolved ?? 0,
+                hardSolved: direct.hardSolved ?? 0,
+                streak: currentStreak,
+                maxStreak: maxStreak,
+                totalActiveDays: typeof direct.totalActiveDays === 'number' ? direct.totalActiveDays : calStats.totalActiveDays,
+                platforms: [
+                  { name: 'LeetCode', active: true, solved: direct.totalSolved, url: 'https://leetcode.com/u/' + DSA_LEETCODE_USERNAME + '/' },
+                  { name: 'GeeksforGeeks', active: false, statusText: 'Coming soon', solved: 0, url: 'https://www.geeksforgeeks.org/' }
+                ]
+              };
+            }
           }
         }
 
